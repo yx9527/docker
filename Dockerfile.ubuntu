@@ -36,13 +36,13 @@ deb https://mirrors.tuna.tsinghua.edu.cn/ubuntu/ $c-security main restricted uni
     apt-get -y install libprotobuf-dev protobuf-compiler && \
     apt-get -y install libopencv-dev && \
     apt-get -y install default-jdk sbt && \
-    apt-get -y install ddd lcov valgrind && \
+    apt-get -y install ddd gdb-multiarch lcov valgrind && \
     apt-get -y install $(if [ $r -lt 22 ]; then echo qt5-default; else echo qtbase5-dev libfuse2; fi) && \
     apt-get -y install libsdl2-2.0 libsdl2-dev && \
     apt-get -y install mlocate numactl && \
     apt-get -y install gcc-multilib && \
     apt-get -y install libglib2.0-dev libpixman-1-dev && \
-    for i in `find /usr/include -name floatn.h`; do sed -i 's/^\(\s*#\s\+define\s\+__HAVE_FLOAT128\s\+\)\S\+/\10/' $i; done && \
+#   for i in `find /usr/include -name floatn.h`; do sed -i 's/^\(\s*#\s\+define\s\+__HAVE_FLOAT128\s\+\)\S\+/\10/' $i; done && \
 #   apt-get -y install parallel python-cairo python-pil && \
 #   curl https://bootstrap.pypa.io/get-pip.py | python3 && \
 #   curl https://bootstrap.pypa.io/pip/2.7/get-pip.py | python && \
