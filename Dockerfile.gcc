@@ -11,7 +11,7 @@ RUN \
     apt-get -y install autoconf automake autotools-dev curl libmpc-dev libmpfr-dev libgmp-dev gawk build-essential bison flex texinfo gperf libtool patchutils bc zlib1g-dev libexpat-dev device-tree-compiler && \
     apt-get -y install libbz2-dev libffi-dev liblzma-dev libncurses5-dev libreadline-dev libsqlite3-dev libssl-dev && \
     apt-get -y install libprotobuf-dev protobuf-compiler && \
-#   apt-get -y install libopencv-dev && \
+    apt-get -y install libopencv-dev && \
     apt-get -y install libglib2.0-dev && \
     curl https://raw.githubusercontent.com/yx9527/docker/master/cmake-3.30.6-linux-x86_64.tar.gz | tar zx -C /usr --strip-components=1 && \
     curl https://raw.githubusercontent.com/yx9527/docker/master/ninja > /tmp/ninja && \
