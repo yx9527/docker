@@ -5,22 +5,22 @@ if [ $1 ]; then
     tag=$1; shift
 fi
 docker images
-if [ "`docker images|awk '/^yangxu\/'"$img"'\s+'"$tag"'/'`" ]; then
-    docker tag yangxu/$img:$tag $img:$tag
+i=`docker images|awk "/^$(echo $img|sed 's/\//\\\\\//g')\s+$tag\s+/"`
+j=`docker images|awk "/^yangxu\/$(echo $img|sed 's/\//\\\\\//g')\s+$tag\s+/"`
+if [ "$i" ]; then
+    [ ! "$j" ] || echo "yangxu/$img:$tag exists"
+    cmd="docker tag $img:$tag yangxu/$img:$tag && docker rmi $img:$tag" && echo $cmd && eval $cmd
 else
-    docker tag $img:$tag yangxu/$img:$tag
+    echo "$img:$tag not found"
+    [ "$j" ] && echo "yangxu/$img:$tag exists" || exit
 fi
 cat > Dockerfile << EOF
-FROM $img:$tag
-RUN sed -i "s/^\(`id -un`\):\(\w\+\):\(\w\+\):\(\w\+\):/\1:\2:`id -u`:`id -g`:/" /etc/passwd && \\
-    sed -i "s/^\(`id -un`\):\(\w\+\):\(\w\+\):/\1:\2:`id -g`:/" /etc/group
+FROM yangxu/$img:$tag
+RUN sed -i "s/^\(`id -un`\):\(\w\+\):\(\w\+\):\(\w\+\):/\1:\2:`id -u`:`id -g`:/" /etc/passwd || \\
+    echo "`id -un`:x:`id -u`:`id -g`::/home/`id -un`:/bin/bash" >> /etc/passwd && \\
+    sed -i "s/^\(`id -gn`\):\(\w\+\):\(\w\+\):/\1:\2:`id -g`:/" /etc/group || \\
+    echo "`id -gn`:x:`id -g`:" >> /etc/group
 EOF
 docker build . -t $img:$tag
-# docker run -it --rm $img:$tag /bin/bash -c " \\
-#     for i in /usr/lib/x86_64-linux-gnu/libQt5Core.so.5; do if [ -f \$i ]; then \\
-#         ls -al \$i.*.*; \\
-#         strip --remove-section=.note.API-tag \$i; \\
-#         ls -al \$i.*.*; \\
-#     fi done "
 for i in `docker images|awk '/<none>/{print $3}'`; do docker rmi $i; done
 docker images
