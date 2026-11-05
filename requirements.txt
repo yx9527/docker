@@ -40,3 +40,11 @@ pillow
 pytest
 pyyaml
 Flask
+
+# triton-riscv
+cmake>=3.20,<4.0
+ninja>=1.11.1
+pytest-xdist
+nanobind==2.10.2
+numpy>=2,<2.3 ; python_version < "3.11"
+numpy>=2,<2.5 ; python_version >= "3.11"

@@ -1,0 +1,25 @@
+ARG from=gcc:ubuntu18.04
+FROM ${from}
+
+# Refresh the Python packages in an existing image from requirements.txt.
+# Every pyenv Python the image contains is updated in turn.
+ARG python="3.13 3.12 3.11 3.10 3.9"
+ARG pip_index_url=https://mirrors.aliyun.com/pypi/simple
+
+SHELL ["/bin/bash", "-c"]
+
+# requirements.txt is bind-mounted so it adds no layer and needs no cleanup.
+# The index applies to this install only; it is not written into the image.
+RUN --mount=type=bind,source=requirements.txt,target=/build-inputs/requirements.txt \
+    set -eux; \
+    export PYENV_ROOT="$HOME/.pyenv"; \
+    export PATH="$PYENV_ROOT/bin:$PATH"; \
+    eval "$(pyenv init - bash)"; \
+    for i in ${python}; do \
+        pyenv global "$i"; \
+        pip install --no-cache-dir --retries 5 --timeout 60 \
+            --index-url "${pip_index_url}" \
+            -r /build-inputs/requirements.txt; \
+    done
+
+CMD ["/bin/bash"]
